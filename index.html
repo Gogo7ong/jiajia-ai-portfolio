@@ -1,0 +1,1449 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>邓佳佳 | Java AI 应用开发者</title>
+  <style>
+    :root {
+      --bg: #f7fbff;
+      --bg-2: #eef6ff;
+      --card: rgba(255, 255, 255, 0.76);
+      --card-solid: #ffffff;
+      --text: #132033;
+      --muted: #66758c;
+      --blue: #2f80ff;
+      --purple: #8b5cf6;
+      --cyan: #18c7e8;
+      --green: #20c997;
+      --orange: #ff9f43;
+      --border: rgba(50, 94, 150, 0.14);
+      --shadow: 0 24px 70px rgba(43, 89, 152, 0.16);
+      --shadow-soft: 0 14px 38px rgba(43, 89, 152, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 8% 8%, rgba(47, 128, 255, 0.16), transparent 28%),
+        radial-gradient(circle at 88% 12%, rgba(139, 92, 246, 0.14), transparent 30%),
+        linear-gradient(180deg, #ffffff 0%, var(--bg) 46%, #eef8ff 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(47,128,255,.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(47,128,255,.045) 1px, transparent 1px);
+      background-size: 46px 46px;
+      mask-image: linear-gradient(to bottom, rgba(0,0,0,.55), transparent 78%);
+      z-index: -3;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .cursor-light {
+      position: fixed;
+      width: 420px;
+      height: 420px;
+      border-radius: 50%;
+      left: 0;
+      top: 0;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      z-index: -2;
+      background: radial-gradient(circle, rgba(47,128,255,.23), rgba(139,92,246,.1) 36%, transparent 68%);
+      filter: blur(8px);
+      opacity: .85;
+      transition: opacity .25s ease;
+    }
+
+    .page {
+      width: min(1180px, calc(100% - 40px));
+      margin: 0 auto;
+    }
+
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      backdrop-filter: blur(22px);
+      background: rgba(255, 255, 255, 0.72);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      width: min(1180px, calc(100% - 40px));
+      height: 76px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: -0.2px;
+    }
+
+    .logo-mark {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border-radius: 14px;
+      color: white;
+      background: linear-gradient(135deg, var(--blue), var(--purple));
+      box-shadow: 0 12px 28px rgba(47, 128, 255, 0.24);
+      animation: pulseGlow 2.8s ease-in-out infinite;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 28px;
+      color: #31435c;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .nav-links a {
+      position: relative;
+      opacity: 0.86;
+    }
+
+    .nav-links a::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: -9px;
+      width: 0;
+      height: 3px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--blue), var(--purple));
+      transition: width .25s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--blue);
+      opacity: 1;
+    }
+
+    .nav-links a:hover::after {
+      width: 100%;
+    }
+
+    .nav-cta {
+      padding: 11px 17px;
+      border-radius: 999px;
+      color: white;
+      background: linear-gradient(135deg, var(--blue), var(--purple));
+      font-weight: 800;
+      font-size: 14px;
+      box-shadow: 0 16px 34px rgba(47, 128, 255, 0.26);
+      transition: transform .25s ease, box-shadow .25s ease;
+    }
+
+    .nav-cta:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 24px 44px rgba(47, 128, 255, 0.32);
+    }
+
+    .hero {
+      position: relative;
+      min-height: 690px;
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 44px;
+      align-items: center;
+      padding: 84px 0 60px;
+    }
+
+    .hero::before,
+    .hero::after {
+      content: "";
+      position: absolute;
+      border-radius: 999px;
+      z-index: -1;
+      opacity: .55;
+      filter: blur(.2px);
+      animation: float 7s ease-in-out infinite;
+    }
+
+    .hero::before {
+      width: 130px;
+      height: 130px;
+      background: linear-gradient(135deg, rgba(47,128,255,.18), rgba(24,199,232,.1));
+      left: -54px;
+      top: 100px;
+    }
+
+    .hero::after {
+      width: 88px;
+      height: 88px;
+      background: linear-gradient(135deg, rgba(139,92,246,.2), rgba(255,159,67,.12));
+      right: 14px;
+      bottom: 90px;
+      animation-delay: -2s;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 15px;
+      border-radius: 999px;
+      border: 1px solid rgba(47, 128, 255, 0.2);
+      background: rgba(255, 255, 255, 0.78);
+      box-shadow: var(--shadow-soft);
+      color: #3263aa;
+      font-size: 14px;
+      font-weight: 800;
+      margin-bottom: 22px;
+    }
+
+    h1 {
+      font-size: clamp(42px, 6vw, 76px);
+      line-height: 1.05;
+      letter-spacing: -2.6px;
+      margin-bottom: 24px;
+    }
+
+    .gradient {
+      background: linear-gradient(90deg, var(--blue), var(--purple), var(--cyan));
+      -webkit-background-clip: text;
+      color: transparent;
+      background-size: 200% auto;
+      animation: gradientMove 4s linear infinite;
+    }
+
+    .hero p {
+      color: var(--muted);
+      font-size: 18px;
+      line-height: 1.9;
+      width: min(620px, 100%);
+      margin-bottom: 28px;
+    }
+
+    .typing {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .typing::after {
+      content: "";
+      width: 10px;
+      height: 1.15em;
+      background: var(--blue);
+      display: inline-block;
+      animation: blink .8s step-end infinite;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 34px;
+    }
+
+    .tag {
+      padding: 9px 13px;
+      border-radius: 13px;
+      background: rgba(255, 255, 255, 0.84);
+      border: 1px solid var(--border);
+      color: #30425a;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 8px 20px rgba(54, 98, 148, 0.07);
+      transition: transform .2s ease, background .2s ease;
+    }
+
+    .tag:hover {
+      transform: translateY(-4px) scale(1.03);
+      background: #ffffff;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 34px;
+    }
+
+    .btn {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-width: 148px;
+      padding: 15px 20px;
+      border-radius: 16px;
+      font-weight: 900;
+      border: 1px solid var(--border);
+      transition: 0.25s ease;
+      cursor: pointer;
+    }
+
+    .btn::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      transform: translateX(-110%);
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent);
+      transition: transform .55s ease;
+      z-index: -1;
+    }
+
+    .btn:hover::before {
+      transform: translateX(110%);
+    }
+
+    .btn.primary {
+      color: white;
+      background: linear-gradient(135deg, var(--blue), var(--purple));
+      border: none;
+      box-shadow: 0 18px 42px rgba(47, 128, 255, 0.26);
+    }
+
+    .btn.ghost {
+      background: rgba(255, 255, 255, 0.72);
+      color: #253855;
+    }
+
+    .btn:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 22px 48px rgba(47,128,255,.2);
+    }
+
+    .socials {
+      display: flex;
+      gap: 12px;
+    }
+
+    .socials span {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.8);
+      border: 1px solid var(--border);
+      color: #30425a;
+      font-weight: 900;
+      box-shadow: var(--shadow-soft);
+      transition: transform .25s ease, color .25s ease;
+    }
+
+    .socials span:hover {
+      transform: translateY(-5px) rotate(8deg);
+      color: var(--blue);
+    }
+
+    .hero-art {
+      position: relative;
+      min-height: 530px;
+      display: grid;
+      place-items: center;
+      perspective: 1000px;
+    }
+
+    .orb {
+      position: absolute;
+      width: 430px;
+      height: 430px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle, rgba(47,128,255,0.22), transparent 58%),
+        radial-gradient(circle at 70% 28%, rgba(139,92,246,0.22), transparent 42%);
+      animation: float 6s ease-in-out infinite;
+    }
+
+    .terminal-wrap {
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform .18s ease-out;
+    }
+
+    .terminal {
+      position: relative;
+      width: min(460px, 92vw);
+      min-height: 330px;
+      border: 1px solid rgba(50, 94, 150, 0.16);
+      border-radius: 30px;
+      background: rgba(255, 255, 255, 0.82);
+      box-shadow: var(--shadow), 0 0 0 10px rgba(255,255,255,.38);
+      overflow: hidden;
+      backdrop-filter: blur(20px);
+    }
+
+    .terminal-top {
+      height: 56px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 0 20px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(247,251,255,.82);
+    }
+
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #ff5f57;
+    }
+
+    .dot:nth-child(2) { background: #ffbd2e; }
+    .dot:nth-child(3) { background: #28c840; }
+
+    pre {
+      padding: 24px;
+      color: #273650;
+      font-size: 14px;
+      line-height: 1.75;
+      white-space: pre-wrap;
+    }
+
+    .code-purple { color: #7c3aed; font-weight: 800; }
+    .code-blue { color: #1d6fff; font-weight: 800; }
+    .code-green { color: #0f9f75; font-weight: 800; }
+    .code-yellow { color: #d97706; font-weight: 800; }
+
+    .terminal-line {
+      position: absolute;
+      height: 3px;
+      left: 28px;
+      right: 28px;
+      bottom: 24px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--blue), var(--purple), var(--cyan));
+      animation: scan 2.8s ease-in-out infinite;
+    }
+
+    .floating-card {
+      position: absolute;
+      padding: 17px 18px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-soft);
+      backdrop-filter: blur(16px);
+      transition: transform .25s ease;
+      animation: floatCard 5s ease-in-out infinite;
+    }
+
+    .floating-card:hover {
+      transform: translateY(-6px) scale(1.04);
+    }
+
+    .floating-card strong {
+      display: block;
+      margin-bottom: 4px;
+      color: #1b2b44;
+    }
+
+    .floating-card span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .fc-1 { top: 68px; left: 12px; }
+    .fc-2 { right: 0; top: 116px; animation-delay: -1.2s; }
+    .fc-3 { left: 38px; bottom: 48px; animation-delay: -2.1s; }
+    .fc-4 { right: 26px; bottom: 34px; animation-delay: -.4s; }
+
+    section {
+      padding: 62px 0;
+      border-top: 1px solid rgba(50, 94, 150, 0.1);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      margin-bottom: 30px;
+      gap: 20px;
+    }
+
+    h2 {
+      font-size: 32px;
+      letter-spacing: -0.8px;
+    }
+
+    .section-head p {
+      color: var(--muted);
+      margin-top: 8px;
+      line-height: 1.7;
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity .75s ease, transform .75s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .about-grid {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 34px;
+      align-items: stretch;
+    }
+
+    .avatar-card,
+    .about-card,
+    .project,
+    .skill-card,
+    .blog,
+    .contact-card {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .tilt {
+      transform-style: preserve-3d;
+      transition: transform .18s ease-out, box-shadow .25s ease, border-color .25s ease;
+    }
+
+    .tilt::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(47,128,255,.16), transparent 34%);
+      opacity: 0;
+      transition: opacity .2s ease;
+      pointer-events: none;
+    }
+
+    .tilt:hover::before {
+      opacity: 1;
+    }
+
+    .avatar-card {
+      border-radius: 30px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 28px;
+      display: grid;
+      place-items: center;
+      box-shadow: var(--shadow-soft);
+      backdrop-filter: blur(18px);
+    }
+
+    .avatar {
+      position: relative;
+      width: 174px;
+      height: 174px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 36% 28%, #ffe5c8 0 11%, transparent 12%),
+        radial-gradient(circle at 50% 34%, #8b4d2d 0 34%, transparent 35%),
+        radial-gradient(circle at 50% 56%, #ffd8bd 0 34%, transparent 35%),
+        linear-gradient(135deg, #dceaff, #f4edff);
+      border: 4px solid white;
+      box-shadow: 0 0 0 3px rgba(47,128,255,.18), 0 18px 48px rgba(47,128,255,.2);
+      animation: avatarFloat 5s ease-in-out infinite;
+    }
+
+    .avatar::after {
+      content: "";
+      position: absolute;
+      inset: -18px;
+      border-radius: inherit;
+      border: 1px dashed rgba(47,128,255,.35);
+      animation: rotate 12s linear infinite;
+    }
+
+    .about-card {
+      border-radius: 30px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 34px;
+      box-shadow: var(--shadow-soft);
+      backdrop-filter: blur(18px);
+    }
+
+    .about-card p {
+      color: #566985;
+      line-height: 1.9;
+      margin-bottom: 22px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    .stat {
+      padding: 20px;
+      border-radius: 20px;
+      background: rgba(255,255,255,0.72);
+      border: 1px solid var(--border);
+      transition: transform .25s ease;
+    }
+
+    .stat:hover {
+      transform: translateY(-5px);
+    }
+
+    .stat strong {
+      font-size: 25px;
+      display: block;
+      color: #1c3459;
+    }
+
+    .stat span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .projects {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px;
+    }
+
+    .project {
+      border-radius: 26px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-soft);
+      backdrop-filter: blur(18px);
+    }
+
+    .project:hover {
+      border-color: rgba(47,128,255,.36);
+      box-shadow: 0 28px 72px rgba(43, 89, 152, 0.2);
+    }
+
+    .project-img {
+      height: 160px;
+      background:
+        linear-gradient(135deg, rgba(47,128,255,.18), rgba(139,92,246,.14)),
+        repeating-linear-gradient(90deg, rgba(255,255,255,.6) 0 1px, transparent 1px 46px),
+        repeating-linear-gradient(0deg, rgba(255,255,255,.48) 0 1px, transparent 1px 36px);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .project-img::before {
+      content: "";
+      position: absolute;
+      width: 80px;
+      height: 220px;
+      top: -30px;
+      left: -120px;
+      transform: rotate(22deg);
+      background: rgba(255,255,255,.62);
+      animation: shine 4.5s ease-in-out infinite;
+    }
+
+    .project-img::after {
+      content: "";
+      position: absolute;
+      inset: 34px 28px;
+      border-radius: 17px;
+      background:
+        linear-gradient(90deg, rgba(47,128,255,.24), transparent),
+        rgba(255,255,255,.72);
+      border: 1px solid rgba(47,128,255,.12);
+      box-shadow: inset 0 0 34px rgba(47,128,255,.1);
+    }
+
+    .project-body {
+      padding: 23px;
+    }
+
+    .project h3 {
+      font-size: 20px;
+      margin-bottom: 10px;
+    }
+
+    .project p {
+      color: var(--muted);
+      line-height: 1.7;
+      font-size: 14px;
+      margin-bottom: 18px;
+    }
+
+    .mini-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .mini-tags span {
+      padding: 6px 9px;
+      border-radius: 10px;
+      background: rgba(47,128,255,.08);
+      color: #3263aa;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .link {
+      color: var(--blue);
+      font-weight: 900;
+      font-size: 14px;
+    }
+
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+    }
+
+    .skill-card {
+      padding: 27px;
+      border-radius: 26px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-soft);
+      backdrop-filter: blur(18px);
+    }
+
+    .skill-icon {
+      width: 50px;
+      height: 50px;
+      display: grid;
+      place-items: center;
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(47,128,255,.14), rgba(139,92,246,.12));
+      color: var(--blue);
+      font-size: 24px;
+      margin-bottom: 18px;
+      transition: transform .25s ease;
+    }
+
+    .skill-card:hover .skill-icon {
+      transform: translateY(-4px) rotate(-8deg) scale(1.08);
+    }
+
+    .skill-card h3 {
+      margin-bottom: 12px;
+    }
+
+    .skill-card li {
+      list-style: none;
+      color: var(--muted);
+      line-height: 1.8;
+      font-size: 14px;
+    }
+
+    .blogs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .blog {
+      padding: 25px;
+      border-radius: 24px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-soft);
+      backdrop-filter: blur(18px);
+    }
+
+    .blog small {
+      color: var(--blue);
+      font-weight: 900;
+      display: block;
+      margin-bottom: 12px;
+    }
+
+    .blog h3 {
+      line-height: 1.45;
+      margin-bottom: 12px;
+    }
+
+    .blog p {
+      color: var(--muted);
+      line-height: 1.7;
+      font-size: 14px;
+    }
+
+    .contact {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 26px;
+    }
+
+    .contact-card {
+      border-radius: 30px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 34px;
+      box-shadow: var(--shadow-soft);
+      backdrop-filter: blur(18px);
+    }
+
+    .contact-card p {
+      color: var(--muted);
+      line-height: 1.8;
+      margin: 16px 0 24px;
+    }
+
+    .contact-list {
+      display: grid;
+      gap: 12px;
+      color: #31435c;
+      font-weight: 700;
+    }
+
+    .form {
+      display: grid;
+      gap: 14px;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 15px 16px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,.76);
+      color: var(--text);
+      outline: none;
+      font: inherit;
+      transition: border .25s ease, box-shadow .25s ease, transform .25s ease;
+    }
+
+    input:focus, textarea:focus {
+      border-color: rgba(47,128,255,.48);
+      box-shadow: 0 0 0 5px rgba(47,128,255,.09);
+      transform: translateY(-2px);
+    }
+
+    textarea {
+      min-height: 130px;
+      resize: vertical;
+    }
+
+    footer {
+      padding: 34px 0;
+      color: var(--muted);
+      border-top: 1px solid rgba(50, 94, 150, 0.1);
+    }
+
+    .assistant {
+      position: fixed;
+      right: 26px;
+      bottom: 26px;
+      width: 330px;
+      z-index: 18;
+      border-radius: 26px;
+      background: rgba(255, 255, 255, 0.82);
+      border: 1px solid var(--border);
+      box-shadow: 0 26px 80px rgba(43,89,152,.22);
+      backdrop-filter: blur(20px);
+      overflow: hidden;
+      animation: assistantPop .8s ease both;
+    }
+
+    .assistant-head {
+      display: flex;
+      justify-content: space-between;
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .online {
+      color: #0faa72;
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    .assistant-body {
+      padding: 18px;
+    }
+
+    .robot {
+      width: 76px;
+      height: 76px;
+      margin: 0 auto 14px;
+      display: grid;
+      place-items: center;
+      border-radius: 25px;
+      color: white;
+      background: linear-gradient(135deg, var(--blue), var(--purple));
+      font-size: 36px;
+      box-shadow: 0 18px 35px rgba(47,128,255,.25);
+      animation: avatarFloat 4.5s ease-in-out infinite;
+    }
+
+    .bubble {
+      padding: 14px;
+      border-radius: 18px;
+      background: rgba(47,128,255,.07);
+      color: #40526b;
+      line-height: 1.65;
+      font-size: 14px;
+      margin-bottom: 14px;
+    }
+
+    .quick {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .quick span {
+      padding: 8px 10px;
+      border-radius: 999px;
+      background: rgba(139,92,246,.08);
+      color: #6d42cc;
+      font-size: 12px;
+      font-weight: 800;
+      border: 1px solid rgba(139,92,246,.12);
+      cursor: pointer;
+      transition: transform .2s ease, background .2s ease;
+    }
+
+    .quick span:hover {
+      transform: translateY(-3px);
+      background: rgba(139,92,246,.14);
+    }
+
+    .assistant-input {
+      display: flex;
+      gap: 8px;
+    }
+
+    .assistant-input input {
+      padding: 12px;
+      font-size: 13px;
+    }
+
+    .send {
+      width: 44px;
+      border-radius: 15px;
+      border: none;
+      background: linear-gradient(135deg, var(--blue), var(--purple));
+      color: white;
+      font-size: 18px;
+      cursor: pointer;
+      transition: transform .2s ease;
+    }
+
+    .send:hover {
+      transform: scale(1.06);
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-18px); }
+    }
+
+    @keyframes floatCard {
+      0%, 100% { translate: 0 0; }
+      50% { translate: 0 -12px; }
+    }
+
+    @keyframes avatarFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    @keyframes rotate {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes blink {
+      50% { opacity: 0; }
+    }
+
+    @keyframes gradientMove {
+      to { background-position: 200% center; }
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 12px 28px rgba(47, 128, 255, 0.24); }
+      50% { box-shadow: 0 16px 42px rgba(139, 92, 246, 0.35); }
+    }
+
+    @keyframes scan {
+      0%, 100% { transform: scaleX(.25); transform-origin: left; opacity: .45; }
+      50% { transform: scaleX(1); opacity: 1; }
+    }
+
+    @keyframes shine {
+      0% { left: -130px; }
+      42%, 100% { left: calc(100% + 130px); }
+    }
+
+    @keyframes assistantPop {
+      from { opacity: 0; transform: translateY(24px) scale(.94); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @media (max-width: 980px) {
+      .hero,
+      .about-grid,
+      .contact {
+        grid-template-columns: 1fr;
+      }
+
+      .projects,
+      .blogs,
+      .skills-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .assistant {
+        display: none;
+      }
+
+      .nav-links {
+        display: none;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page,
+      .nav-inner {
+        width: min(100% - 24px, 1180px);
+      }
+
+      .hero {
+        padding-top: 48px;
+      }
+
+      .projects,
+      .blogs,
+      .skills-grid,
+      .stats {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-art {
+        min-height: 430px;
+      }
+
+      .floating-card {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="cursor-light"></div>
+
+  <nav class="nav">
+    <div class="nav-inner">
+      <a class="logo" href="#">
+        <span class="logo-mark">&lt;/&gt;</span>
+        <span>JiaJia AI Lab</span>
+      </a>
+      <div class="nav-links">
+        <a href="#home">首页</a>
+        <a href="#about">关于我</a>
+        <a href="#projects">项目</a>
+        <a href="#skills">技术栈</a>
+        <a href="#blog">博客</a>
+        <a href="#contact">联系我</a>
+      </div>
+      <a class="nav-cta" href="#assistant">AI 助手</a>
+    </div>
+  </nav>
+
+  <main id="home" class="page">
+    <section class="hero">
+      <div class="reveal">
+        <div class="badge">✨ Java AI Application Developer</div>
+        <h1>用 Java 构建<br><span class="gradient typing">智能化 AI 应用</span></h1>
+        <p>
+          我是邓佳佳，专注于大模型应用落地。使用 Spring Boot、LangChain4j、RAG、向量数据库和 LLM API，
+          构建知识库问答、智能客服、文档分析与业务自动化系统。
+        </p>
+
+        <div class="tags">
+          <span class="tag">Java</span>
+          <span class="tag">Spring Boot</span>
+          <span class="tag">LangChain4j</span>
+          <span class="tag">RAG</span>
+          <span class="tag">Agent</span>
+          <span class="tag">LLM API</span>
+          <span class="tag">Vector DB</span>
+        </div>
+
+        <div class="actions">
+          <a class="btn primary" href="#projects">查看项目 →</a>
+          <a class="btn ghost" href="#blog">阅读博客</a>
+          <a class="btn ghost" href="#contact">联系我</a>
+        </div>
+
+        <div class="socials">
+          <span>GH</span>
+          <span>G</span>
+          <span>in</span>
+          <span>@</span>
+        </div>
+      </div>
+
+      <div class="hero-art reveal">
+        <div class="orb"></div>
+        <div class="terminal-wrap js-hero-tilt">
+          <div class="terminal">
+            <div class="terminal-top">
+              <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+            </div>
+            <pre><span class="code-purple">@RestController</span>
+<span class="code-blue">public class</span> <span class="code-yellow">AIController</span> {
+
+  <span class="code-purple">@PostMapping</span>(<span class="code-green">"/chat"</span>)
+  <span class="code-blue">public</span> AiResponse chat(Request req) {
+    Context ctx = rag.retrieve(req);
+    return llm.generate(ctx);
+  }
+}</pre>
+            <div class="terminal-line"></div>
+          </div>
+        </div>
+
+        <div class="floating-card fc-1"><strong>知识库问答</strong><span>RAG System</span></div>
+        <div class="floating-card fc-2"><strong>智能客服</strong><span>AI Agent</span></div>
+        <div class="floating-card fc-3"><strong>文档分析</strong><span>Document AI</span></div>
+        <div class="floating-card fc-4"><strong>业务自动化</strong><span>Workflow</span></div>
+      </div>
+    </section>
+
+    <section id="about" class="reveal">
+      <div class="section-head">
+        <div>
+          <h2>关于我</h2>
+          <p>关注 AI 与业务系统结合，让大模型真正进入生产流程。</p>
+        </div>
+      </div>
+
+      <div class="about-grid">
+        <div class="avatar-card tilt">
+          <div class="avatar"></div>
+        </div>
+
+        <div class="about-card tilt">
+          <p>
+            我是一名 Java AI 应用开发者，擅长使用 Spring Boot 构建稳定的后端系统，并将大模型能力集成到实际业务中。
+            我关注的不只是“调用模型”，更重视系统架构、数据安全、响应性能、可观测性和用户体验。
+          </p>
+          <p>
+            目前主要探索知识库问答、企业智能助手、AI 文档分析、Agent 工作流和传统业务系统 AI 化等方向。
+          </p>
+
+          <div class="stats">
+            <div class="stat"><strong>3+</strong><span>年开发经验</span></div>
+            <div class="stat"><strong>10+</strong><span>落地项目</span></div>
+            <div class="stat"><strong>50+</strong><span>技术文章</span></div>
+            <div class="stat"><strong>AI</strong><span>长期探索</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="projects" class="reveal">
+      <div class="section-head">
+        <div>
+          <h2>精选项目</h2>
+          <p>展示 Java + AI 应用开发能力的核心作品。</p>
+        </div>
+        <a class="link" href="#">查看全部项目 →</a>
+      </div>
+
+      <div class="projects">
+        <article class="project tilt">
+          <div class="project-img"></div>
+          <div class="project-body">
+            <h3>RAG 知识库问答系统</h3>
+            <p>基于企业文档构建知识库，支持文档解析、向量检索、引用来源和多轮问答。</p>
+            <div class="mini-tags">
+              <span>Spring Boot</span><span>LangChain4j</span><span>pgvector</span><span>Vue3</span>
+            </div>
+            <a class="link" href="#">查看详情 →</a>
+          </div>
+        </article>
+
+        <article class="project tilt">
+          <div class="project-img"></div>
+          <div class="project-body">
+            <h3>AI 智能客服 / 企业助手</h3>
+            <p>支持多轮对话、意图识别、FAQ 检索、工单生成，可集成企业微信或飞书。</p>
+            <div class="mini-tags">
+              <span>LLM API</span><span>Redis</span><span>WebSocket</span><span>Agent</span>
+            </div>
+            <a class="link" href="#">查看详情 →</a>
+          </div>
+        </article>
+
+        <article class="project tilt">
+          <div class="project-img"></div>
+          <div class="project-body">
+            <h3>AI 文档分析工具</h3>
+            <p>支持 PDF/Word 解析、摘要生成、关键信息提取和报告生成，提升文档处理效率。</p>
+            <div class="mini-tags">
+              <span>Document AI</span><span>OCR</span><span>MinIO</span><span>EasyExcel</span>
+            </div>
+            <a class="link" href="#">查看详情 →</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="skills" class="reveal">
+      <div class="section-head">
+        <div>
+          <h2>技术栈</h2>
+          <p>围绕 Java 后端、AI 工程化和系统部署构建完整能力。</p>
+        </div>
+      </div>
+
+      <div class="skills-grid">
+        <div class="skill-card tilt">
+          <div class="skill-icon">⌘</div>
+          <h3>后端开发</h3>
+          <ul>
+            <li>Java / Spring Boot</li>
+            <li>Spring Cloud</li>
+            <li>MyBatis / JPA</li>
+            <li>RESTful API</li>
+          </ul>
+        </div>
+
+        <div class="skill-card tilt">
+          <div class="skill-icon">◉</div>
+          <h3>数据库 & 中间件</h3>
+          <ul>
+            <li>MySQL / PostgreSQL</li>
+            <li>Redis / Kafka</li>
+            <li>Elasticsearch</li>
+            <li>MongoDB</li>
+          </ul>
+        </div>
+
+        <div class="skill-card tilt">
+          <div class="skill-icon">☄</div>
+          <h3>AI & 大模型</h3>
+          <ul>
+            <li>LangChain4j</li>
+            <li>RAG / Agent</li>
+            <li>OpenAI API</li>
+            <li>Prompt Engineering</li>
+          </ul>
+        </div>
+
+        <div class="skill-card tilt">
+          <div class="skill-icon">☁</div>
+          <h3>工具 & 部署</h3>
+          <ul>
+            <li>Docker / Nginx</li>
+            <li>Linux / Git</li>
+            <li>CI/CD</li>
+            <li>Cloud Server</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="blog" class="reveal">
+      <div class="section-head">
+        <div>
+          <h2>最新博客</h2>
+          <p>记录 Java AI 应用开发、架构设计和工程实践。</p>
+        </div>
+        <a class="link" href="#">查看全部博客 →</a>
+      </div>
+
+      <div class="blogs">
+        <article class="blog tilt">
+          <small>2026-05-20 · RAG</small>
+          <h3>Spring Boot + LangChain4j 实现 RAG 知识库问答</h3>
+          <p>从文档切分、向量化、检索增强到回答生成，完整拆解 Java RAG 应用流程。</p>
+        </article>
+
+        <article class="blog tilt">
+          <small>2026-05-15 · Vector DB</small>
+          <h3>向量数据库选型：pgvector、Milvus、ES 对比</h3>
+          <p>结合企业应用场景分析不同向量数据库的优缺点和使用建议。</p>
+        </article>
+
+        <article class="blog tilt">
+          <small>2026-05-10 · Security</small>
+          <h3>企业级 AI 应用中的权限控制与数据安全实践</h3>
+          <p>讨论大模型应用在企业落地时的身份鉴权、数据隔离和审计方案。</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="contact" class="reveal">
+      <div class="section-head">
+        <div>
+          <h2>联系我</h2>
+          <p>欢迎交流 Java、AI 应用开发、RAG 和企业智能助手方向。</p>
+        </div>
+      </div>
+
+      <div class="contact">
+        <div class="contact-card tilt">
+          <h3>一起构建有价值的 AI 应用 🚀</h3>
+          <p>
+            如果你对 AI 应用落地、Java 后端架构、智能客服、知识库问答或文档分析工具感兴趣，可以通过下面方式联系我。
+          </p>
+          <div class="contact-list">
+            <span>📧 jiajia@example.com</span>
+            <span>💬 WeChat: jiajia_dev</span>
+            <span>💻 GitHub: github.com/jiajia</span>
+            <span>📍 China</span>
+          </div>
+        </div>
+
+        <div class="contact-card tilt">
+          <form class="form">
+            <input type="text" placeholder="你的姓名" />
+            <input type="email" placeholder="你的邮箱" />
+            <textarea placeholder="想和我聊点什么？"></textarea>
+            <button type="button" class="btn primary">发送消息</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <aside id="assistant" class="assistant">
+    <div class="assistant-head">
+      <strong>🤖 AI 助手</strong>
+      <span class="online">● 在线</span>
+    </div>
+    <div class="assistant-body">
+      <div class="robot">🤖</div>
+      <div class="bubble">
+        你好！我是佳佳的 AI 助手，可以回答关于她的技术栈、项目经验和联系方式的问题。
+      </div>
+      <div class="quick">
+        <span>你会什么技术？</span>
+        <span>有哪些项目？</span>
+        <span>如何联系你？</span>
+      </div>
+      <div class="assistant-input">
+        <input placeholder="输入你的问题..." />
+        <button class="send">➤</button>
+      </div>
+    </div>
+  </aside>
+
+  <footer>
+    <div class="page">
+      © 2026 邓佳佳 · Java AI Application Developer · Built with love and code.
+    </div>
+  </footer>
+
+  <script>
+    const cursorLight = document.querySelector('.cursor-light');
+    let mouseX = window.innerWidth / 2;
+    let mouseY = window.innerHeight / 2;
+    let lightX = mouseX;
+    let lightY = mouseY;
+
+    window.addEventListener('mousemove', (e) => {
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+    });
+
+    function animateCursorLight() {
+      lightX += (mouseX - lightX) * 0.12;
+      lightY += (mouseY - lightY) * 0.12;
+      cursorLight.style.left = lightX + 'px';
+      cursorLight.style.top = lightY + 'px';
+      requestAnimationFrame(animateCursorLight);
+    }
+    animateCursorLight();
+
+    const revealEls = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) entry.target.classList.add('visible');
+      });
+    }, { threshold: 0.16 });
+
+    revealEls.forEach((el, index) => {
+      el.style.transitionDelay = `${Math.min(index * 70, 260)}ms`;
+      observer.observe(el);
+    });
+
+    const tiltEls = document.querySelectorAll('.tilt');
+    tiltEls.forEach((card) => {
+      card.addEventListener('mousemove', (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        const centerX = rect.width / 2;
+        const centerY = rect.height / 2;
+        const rotateX = ((y - centerY) / centerY) * -5.5;
+        const rotateY = ((x - centerX) / centerX) * 5.5;
+        card.style.setProperty('--mx', `${x}px`);
+        card.style.setProperty('--my', `${y}px`);
+        card.style.transform = `perspective(900px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-4px)`;
+      });
+
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = 'perspective(900px) rotateX(0deg) rotateY(0deg) translateY(0)';
+      });
+    });
+
+    const heroTilt = document.querySelector('.js-hero-tilt');
+    const heroArea = document.querySelector('.hero-art');
+
+    heroArea.addEventListener('mousemove', (e) => {
+      const rect = heroArea.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      const rotateY = ((x / rect.width) - 0.5) * 18;
+      const rotateX = ((y / rect.height) - 0.5) * -12;
+      heroTilt.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-8px)`;
+    });
+
+    heroArea.addEventListener('mouseleave', () => {
+      heroTilt.style.transform = 'rotateX(0deg) rotateY(0deg) translateY(0)';
+    });
+
+    const quickBtns = document.querySelectorAll('.quick span');
+    const assistantInput = document.querySelector('.assistant-input input');
+    quickBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        assistantInput.value = btn.textContent;
+        assistantInput.focus();
+      });
+    });
+  </script>
+</body>
+</html>
